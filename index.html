@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💖</title>
+
+<style>
+    body {
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        transition: background 1s ease;
+    }
+
+    h1 {
+        color: #ff2d55;
+        font-size: 3rem;
+        margin-bottom: 30px;
+    }
+
+    #arena {
+        position: relative;
+        width: 420px;
+        height: 260px;
+    }
+
+    button {
+        position: absolute;
+        padding: 18px 36px;
+        font-size: 1.4rem;
+        border: none;
+        border-radius: 40px;
+        cursor: pointer;
+        transition: left 0.25s ease-out, top 0.25s ease-out;
+    }
+
+    #yes {
+        background: #ff2d55;
+        color: white;
+        left: 100px;
+        top: 140px;
+    }
+
+    #no {
+        background: #444;
+        color: white;
+        left: 260px;
+        top: 140px;
+    }
+
+    .heart {
+        position: fixed;
+        bottom: -30px;
+        animation: floatUp linear forwards;
+        pointer-events: none;
+    }
+
+    @keyframes floatUp {
+        to {
+            transform: translateY(-110vh);
+            opacity: 0;
+        }
+    }
+
+    .confetti {
+        position: fixed;
+        width: 10px;
+        height: 10px;
+        top: -10px;
+        animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+        to {
+            transform: translateY(100vh) rotate(720deg);
+            opacity: 0;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<h1>
+    Heyy bby!! 💕<br>
+    Will you be my Valentine? 💌❤️
+</h1>
+
+<div id="arena">
+    <button id="yes">Yes ❤️</button>
+    <button id="no">No 💔</button>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const arena = document.getElementById("arena");
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+
+    const escapeDistance = 140;
+    const escapeSpeed = 3;
+
+    /* NO button escapes */
+    arena.addEventListener("mousemove", (e) => {
+        const arenaRect = arena.getBoundingClientRect();
+        const noRect = noBtn.getBoundingClientRect();
+
+        const cx = noRect.left + noRect.width / 2;
+        const cy = noRect.top + noRect.height / 2;
+
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+
+        if (Math.hypot(dx, dy) < escapeDistance) {
+            let newLeft = noBtn.offsetLeft - dx * escapeSpeed;
+            let newTop = noBtn.offsetTop - dy * escapeSpeed;
+
+            newLeft = Math.max(0, Math.min(arenaRect.width - noRect.width, newLeft));
+            newTop = Math.max(0, Math.min(arenaRect.height - noRect.height, newTop));
+
+            noBtn.style.left = newLeft + "px";
+            noBtn.style.top = newTop + "px";
+        }
+    });
+
+    /* 🔥 MORE floating hearts */
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = "❤️";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.fontSize = Math.random() * 24 + 14 + "px";
+        heart.style.animationDuration = Math.random() * 2 + 4 + "s";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 7000);
+    }, 150); // increased frequency
+
+    /* 🔥 MORE confetti */
+    function launchConfetti(amount = 350) {
+        for (let i = 0; i < amount; i++) {
+            const c = document.createElement("div");
+            c.className = "confetti";
+            c.style.left = Math.random() * window.innerWidth + "px";
+            c.style.backgroundColor =
+                `hsl(${Math.random() * 360}, 100%, 50%)`;
+            c.style.animationDuration = Math.random() * 2 + 2 + "s";
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 5000);
+        }
+    }
+
+    yesBtn.addEventListener("click", () => {
+        launchConfetti(400);
+        showSecondScreen();
+    });
+
+    /* SECOND SCREEN */
+    function showSecondScreen() {
+        document.body.innerHTML = `
+            <h1>
+                mwahhh knew you'd say YES ❤️<br><br>
+                <span style="font-size:2rem;">
+                        but are you sure about it bbyy? 😗
+                </span>
+            </h1>
+            <button id="finalYes">YES ❤️</button>
+        `;
+
+        const finalYes = document.getElementById("finalYes");
+
+        /* 👶 Even smaller button */
+        finalYes.style.position = "absolute";
+        finalYes.style.padding = "12px 24px";
+        finalYes.style.fontSize = "1.1rem";
+        finalYes.style.borderRadius = "30px";
+        finalYes.style.border = "none";
+        finalYes.style.background = "#ff2d55";
+        finalYes.style.color = "white";
+        finalYes.style.left = "48%";
+        finalYes.style.top = "65%";
+        finalYes.style.transition = "left 0.15s ease, top 0.15s ease";
+
+        /* ⚡ Faster snap toward cursor */
+        document.addEventListener("mousemove", (e) => {
+            const rect = finalYes.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            const dx = e.clientX - cx;
+            const dy = e.clientY - cy;
+
+            let newLeft = cx + dx * 0.25 - rect.width / 2;
+            let newTop = cy + dy * 0.25 - rect.height / 2;
+
+            newLeft = Math.max(0, Math.min(window.innerWidth - rect.width, newLeft));
+            newTop = Math.max(0, Math.min(window.innerHeight - rect.height, newTop));
+
+            finalYes.style.left = newLeft + "px";
+            finalYes.style.top = newTop + "px";
+        });
+
+        finalYes.addEventListener("click", () => {
+            document.body.style.background = "#ff7eb3";
+            launchConfetti(600);
+
+            document.body.innerHTML = `
+                <h1 style="font-size:4rem; color:white;">
+                    OKAY YOU'RE MINE NOW ❤️
+                </h1>
+            `;
+        });
+    }
+
+});
+</script>
+
+</body>
+</html>
